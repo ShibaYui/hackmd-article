@@ -49,7 +49,8 @@ else
 fi
 
 # 2. Setext title (Note: ... + ===) and [TOC].
-if grep -q -E '^Note: .+' "$prose" && grep -q -E '^===+[[:space:]]*$' "$prose"; then
+setext_eq_line="$(grep -n -E '^===+[[:space:]]*$' "$prose" | head -n 1 | cut -d: -f1 || true)"
+if grep -q -E '^Note: .+' "$prose" && [[ -n "$setext_eq_line" ]]; then
   ok "setext 'Note: <標題>' + '===' present"
 else
   err "missing setext title ('Note: <標題>' followed by '===')"
@@ -59,10 +60,10 @@ toc_line="$(grep -n -E '^\[TOC\][[:space:]]*$' "$prose" | head -n 1 | cut -d: -f
 if [[ -n "$toc_line" ]]; then
   ok "[TOC] present (line ${toc_line})"
 else
-  err "missing [TOC] below title"
+  err "missing [TOC] below intro"
 fi
 
-# 3. Author intro block between [TOC] and first '## ' + _intro.txt lifecycle state check.
+# 3. Author intro block between Setext '===' and [TOC] + _intro.txt lifecycle state check.
 first_h2_line="$(grep -n -E '^## ' "$prose" | head -n 1 | cut -d: -f1 || true)"
 intro_file="${dir}/_intro.txt"
 intro_file_has_text=0
@@ -86,20 +87,39 @@ else
   warn "_intro.txt does not exist yet (create an empty _intro.txt for the author to write the intro)"
 fi
 
+if [[ -n "$toc_line" && -n "$first_h2_line" && "$toc_line" -gt "$first_h2_line" ]]; then
+  err "[TOC] appears after first ## (line ${toc_line} > ${first_h2_line}); place [TOC] after intro and before first ##"
+fi
+
+after_toc_visible=""
 if [[ -n "$toc_line" && -n "$first_h2_line" && "$first_h2_line" -gt "$toc_line" ]]; then
-  intro_visible="$(sed -n "$((toc_line + 1)),$((first_h2_line - 1))p" "$prose" \
+  after_toc_visible="$(sed -n "$((toc_line + 1)),$((first_h2_line - 1))p" "$prose" \
     | sed -E 's/<!--.*-->//g' | grep -E '[^[:space:]]' || true)"
-  if [[ -n "$intro_visible" ]]; then
-    if [[ ! -f "$intro_file" ]] || (( intro_file_has_text == 0 )); then
-      err "article has intro text between [TOC] and first ##, but _intro.txt is missing or empty (do not ghostwrite the author's intro; load it from _intro.txt)"
-    else
-      ok "author intro block embedded between [TOC] and first ##"
-    fi
+fi
+
+if [[ -n "$setext_eq_line" && -n "$toc_line" ]]; then
+  if (( toc_line <= setext_eq_line )); then
+    err "[TOC] appears above Setext title '===' (line ${toc_line} <= ${setext_eq_line})"
   else
-    if (( intro_file_has_text == 1 && intro_file_wrapped_comment == 0 )); then
-      err "_intro.txt already has content, but article intro block is still empty/commented (embed _intro.txt into article)"
+    intro_visible="$(sed -n "$((setext_eq_line + 1)),$((toc_line - 1))p" "$prose" \
+      | sed -E 's/<!--.*-->//g' | grep -E '[^[:space:]]' || true)"
+    if [[ -n "$intro_visible" ]]; then
+      if [[ ! -f "$intro_file" ]] || (( intro_file_has_text == 0 )); then
+        err "article has intro text before [TOC], but _intro.txt is missing or empty (do not ghostwrite the author's intro; load it from _intro.txt)"
+      else
+        ok "author intro block embedded before [TOC] (between '===' and [TOC])"
+      fi
+      if [[ -n "$after_toc_visible" ]]; then
+        warn "unexpected text between [TOC] and first ##; keep intro before [TOC]"
+      fi
     else
-      warn "article intro block between [TOC] and first ## is a placeholder comment until _intro.txt is filled"
+      if [[ -n "$after_toc_visible" ]]; then
+        err "intro text found between [TOC] and first ##; move _intro.txt before [TOC] (between '===' and [TOC])"
+      elif (( intro_file_has_text == 1 && intro_file_wrapped_comment == 0 )); then
+        err "_intro.txt already has content, but article intro block before [TOC] is still empty/commented (embed _intro.txt before [TOC])"
+      else
+        warn "article intro block between Setext '===' and [TOC] is a placeholder comment until _intro.txt is filled"
+      fi
     fi
   fi
 fi
@@ -166,8 +186,10 @@ images_check() {
       if [[ "$line" =~ $heading_re ]]; then in_screens=1; else in_screens=0; fi
     fi
     [[ "$line" == *'!['* ]] || continue
-    # Allow author meme/intro images before the first H2.
-    if [[ -n "$first_h2_line" ]] && (( lineno < first_h2_line )); then
+    # Allow author meme/intro images before [TOC] (or before first H2 if [TOC] is missing).
+    if [[ -n "$toc_line" ]] && (( lineno < toc_line )); then
+      continue
+    elif [[ -z "$toc_line" && -n "$first_h2_line" ]] && (( lineno < first_h2_line )); then
       continue
     fi
     if (( in_screens == 0 )); then

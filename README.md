@@ -12,7 +12,7 @@
 1. **保留作者口吻**：讀取你寫在 `_intro.txt` 的前言嵌入開頭，檢查有沒有誤包註解、專有名詞寫得精不精準。
 2. **先給結論、獨立成篇**：先列核心數據（`TL;DR`），再放 1 張濃縮流程圖（`Workflow`）、重繪畫面與踩坑實錄；沒有其他說明檔也能獨立產出。
 3. **查證規格與邊界**：硬體晶片、系統版號與參考來源（`Ref.`）全部實際查驗，並誠實寫出測試限制（`Limitations`）。
-4. **自動檢查與發佈提醒**：寫完用 `scripts/lint.sh` 檢查格式；經 HackMD 連線工具（MCP）上傳時自動拆出標題並提醒替換本機圖檔。
+4. **自動檢查與發佈提醒**：寫完用 `scripts/lint.sh` 檢查格式；經 HackMD 連線工具（MCP）上傳時僅移除 YAML frontmatter、保留正文 Setext 標題並提醒替換本機圖檔。
 
 裝好以後（見下面的「安裝」與「快速上手」），每次只要打一句：
 
@@ -102,7 +102,7 @@ bash ~/.agents/skills/hackmd-article/scripts/lint.sh article.md
 | `SKILL.md` | skill 目錄 | 獨立運作規則、`_intro.txt` 檢查項目、章節結構與 HackMD MCP 上傳規範 |
 | `template.md` | skill 目錄 | 技術文章 Markdown 骨架 |
 | `scripts/lint.sh` | skill 目錄 | 檢查 frontmatter、Setext 標題、`_intro.txt` 生命週期、單張 Workflow 圖、`## 畫面`、相對連結、`Ref.` 與行數 |
-| `_intro.txt` | 你的專案目錄 | 作者自撰前言（初稿建為 0 byte 空白檔，勿用 HTML 註解包住；內容會嵌入 `[TOC]` 與第一個 `##` 之間） |
+| `_intro.txt` | 你的專案目錄 | 作者自撰前言（初稿建為 0 byte 空白檔，勿用 HTML 註解包住；內容會嵌入 Setext 標題與 `[TOC]` 之間） |
 | `article.md` | 你的專案目錄 | 產出的 HackMD 技術文章（檔名可由使用者自訂，如 `article_demo.md`） |
 
 ## 結束碼

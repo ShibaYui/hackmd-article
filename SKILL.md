@@ -1,6 +1,6 @@
 ---
 name: hackmd-article
-description: 依個人實戰筆記與工程評測融合風格，直接從專案程式碼／腳本、執行 log 或既有筆記撰寫適合公開發表的 HackMD 技術文章（可完全獨立運作，不需預先有 README.md 或 playbook.md；含 YAML frontmatter 與 disqus、setext Note 標題、[TOC]、讀取同目錄 _intro.txt 填入作者自撰前言並檢查技術用詞與註解格式、先講結論 TL;DR、單張 subgraph 濃縮 Workflow 圖、選配的自足重繪「畫面」示意圖、實測環境與數據對照、架構解密、踩坑實錄、評測邊界 Limitations 與三行復現、無項目符號的 Ref.、tags，以及 HackMD MCP 發佈規範）。當使用者要求把專案、實驗或手冊寫成「技術文章」「部落格文章」「公開發表的 HackMD 文章」或產出 article*.md 時使用；完整維運流程圖手冊改用 hackmd-playbook，給下載者看的短版倉庫首頁改用 release-readme。
+description: 依個人實戰筆記與工程評測融合風格，直接從專案程式碼／腳本、執行 log 或既有筆記撰寫適合公開發表的 HackMD 技術文章（可完全獨立運作，不需預先有 README.md 或 playbook.md；含 YAML frontmatter 與 disqus、setext Note 標題、讀取同目錄 _intro.txt 填入作者自撰前言並檢查技術用詞與註解格式、[TOC]、先講結論 TL;DR、單張 subgraph 濃縮 Workflow 圖、選配的自足重繪「畫面」示意圖、實測環境與數據對照、架構解密、踩坑實錄、評測邊界 Limitations 與三行復現、無項目符號的 Ref.、tags，以及 HackMD MCP 發佈規範）。當使用者要求把專案、實驗或手冊寫成「技術文章」「部落格文章」「公開發表的 HackMD 文章」或產出 article*.md 時使用；完整維運流程圖手冊改用 hackmd-playbook，給下載者看的短版倉庫首頁改用 release-readme。
 ---
 
 # HackMD 技術文章（hackmd-article）撰寫規則
@@ -28,13 +28,13 @@ description: 依個人實戰筆記與工程評測融合風格，直接從專案�
    - 硬體與環境基準必須實際查驗（例如在實測機執行 `sysctl -n machdep.cpu.brand_string hw.memsize`、`sw_vers -productVersion`、`<tool> --version`），寫出確切晶片型號（如 `Apple M5 Pro`）、記憶體容量、OS 版本與工具版號，不可只寫模糊的「某台 Mac」。
    - `## Ref.` 與內文引用的外部官方網址，必須從 repo 腳本、`git remote -v`、本機套件定義（如 Homebrew formula）或既有文件確認，查不到就留 `<...>` 並在回報列出。
 3. **處理作者前言檔 `_intro.txt`（保留個人口吻，絕不代寫充數）**：
-   - 標題與 `[TOC]` 下方到第一個 `##` 之間的開場白，固定留給**作者本人**撰寫動機、吐槽或放表情圖，**AI 嚴禁自行編造前言文字填入**。
+   - Setext 標題下方到 `[TOC]` 之間的開場白，固定留給**作者本人**撰寫動機、吐槽或放表情圖，**AI 嚴禁自行編造前言文字填入**。
    - 動筆前先檢查目標專案同目錄下是否有 `_intro.txt`：
      - **不存在時（或存在但為空白檔）**：
        1. 若檔案不存在，在專案目錄建立一個 **0 byte 的空白 `_intro.txt`**（**不要在 `_intro.txt` 裡預寫 `<!-- ... -->` 提示註解**，避免作者直接把文字打進註解標籤內導致渲染隱形）。
-       2. 在文章的 `[TOC]` 與第一個 `##` 之間只放單行隱藏佔位註解：`<!-- 作者前言區塊：請在同目錄下的 _intro.txt 撰寫開場前言後嵌入此處 -->`（HTML 註解在 HackMD 與 GitHub 預覽時會自動隱藏，初稿直接可讀）。
+       2. 在文章的 Setext 標題（`===`）與 `[TOC]` 之間只放單行隱藏佔位註解：`<!-- 作者前言區塊：請在同目錄下的 _intro.txt 撰寫開場前言後嵌入此處 -->`（HTML 註解在 HackMD 與 GitHub 預覽時會自動隱藏，初稿直接可讀）。
        3. 照常完成整篇文章其餘所有章節並執行 `scripts/lint.sh`（此時會以 `0` 結束碼 `PASSED` 並印出一行 `[warn]` 提醒等待作者填寫前言），最後在回報中請作者填寫 `_intro.txt`。
-     - **已存在且有內容時**：讀取 `_intro.txt` 並執行**前言格式與術語檢查**（見下一節），通過後原樣嵌入 `[TOC]` 與第一個 `##` 之間。
+     - **已存在且有內容時**：讀取 `_intro.txt` 並執行**前言格式與術語檢查**（見下一節），通過後原樣嵌入 Setext 標題（`===`）與 `[TOC]` 之間。
 4. 一律使用繁體中文；程式碼、指令、檔名、錯誤訊息保持原文。
 
 ## `_intro.txt` 作者前言檢查規則
@@ -42,7 +42,7 @@ description: 依個人實戰筆記與工程評測融合風格，直接從專案�
 作者寫好 `_intro.txt` 後，嵌入前必須逐項檢查，**保留作者原有的幽默感、口語節奏與斷句（包含句尾不加句號的對話感與 HackMD 圖床梗圖）**，只修正會壞版或被挑技術毛病的地方：
 
 1. **移除誤包的 HTML 註解**：若作者把文字寫在佔位檔原本的 `<!-- ... -->` 裡面，必須移除頭尾的 `<!--` 與 `-->`，否則整段前言與圖片在 HackMD 渲染後會完全消失。
-2. **結構邊界**：確認裡面沒有誤放 YAML frontmatter 或 `##` 標題，避免破壞 `[TOC]` 到第一個 `##` 的版面結構。
+2. **結構邊界**：確認裡面沒有誤放 YAML frontmatter、`##` 標題或 `[TOC]`，避免破壞 Setext 標題（`===`）到 `[TOC]` 之間的版面結構。
 3. **技術指稱精確度**：檢查專有名詞角色是否精確——例如區分「推論框架／專案集合（如 `llama.cpp`）」與「實際常駐受測的推論伺服器／引擎執行檔（如 `llama-server`）」。若指稱籠統，保留作者原句型、用括號微調補齊（例如改為 `` `llama.cpp`（`llama-server`） ``），並在同步更新 `_intro.txt` 與文章前向作者說明或依指示執行。
 4. **中英間距**：順手補齊中英文與行內程式碼兩側的單一空白（不改動作者用詞）。
 
@@ -56,8 +56,8 @@ description: 依個人實戰筆記與工程評測融合風格，直接從專案�
    ---
    ```
 2. **Setext 標題**：空一行後寫 `Note: <與 frontmatter 相同的標題>`，下一行接 `===`（不用 `#`）。
-3. **`[TOC]`**：緊接在 `===` 下方（前後各空一行）。
-4. **作者前言區塊**：由同目錄 `_intro.txt` 嵌入（未填寫前保留單行 `<!-- 作者前言區塊：... -->` 佔位註解）。
+3. **作者前言區塊**：緊接在 `===` 下方，由同目錄 `_intro.txt` 嵌入（未填寫前保留單行 `<!-- 作者前言區塊：... -->` 佔位註解）。
+4. **`[TOC]`**：放在作者前言區塊之後、第一個 `##` 之前（前後各空一行）。
 5. **`## 先講結論（TL;DR）`**：第一個 `##` 章節。用 3–5 個項目符號（`* **粗體指標**：數據與結論`）直接給出核心數據、倍數差距與反直覺發現；最關鍵的結論用 `==螢光筆高亮==` 標示。
 6. **`## Workflow`**：1–2 句話說明整體設計後，放**全篇唯一一張**總覽流程圖（mermaid `graph TD` 搭配 3–4 個 `subgraph` 階段），讓讀者一眼看懂運作全局：
    - `subgraph` 的英文 ID 與中文標題分開寫：`subgraph Phase1 ["1. 階段名稱"]`。
@@ -84,15 +84,15 @@ description: 依個人實戰筆記與工程評測融合風格，直接從專案�
 
 - **HackMD 語法**：可使用 `[TOC]`、` ```bash= ` / ` ```python= ` 行號、`==重點高亮==`、`<del>刪除線梗</del>`，以及 `> [!Note]` / `> [!Tip]` / `> [!Important]` / `> [!Warning]` 提示框（第一行粗體當小標）。
 - **透過 HackMD MCP（`create-note` / `update-note`）上傳時**：
-  1. HackMD MCP 規定由工具參數 `title` 設定筆記標題，`content` 只放內文：上傳時應把檔案開頭的 YAML frontmatter 與 Setext 標題（`Note: ...` + `===`）拆出，將標題字串傳給 `title` 參數、`content` 從 `[TOC]` 開始傳送，避免頁面上出現雙重標題（本地 `.md` 檔案本身則保留 frontmatter 與 Setext 標題不動）。
+  1. HackMD MCP 規定由工具參數 `title` 設定筆記的清單標題（metadata），`content` 則放實際內文：上傳時應**只移除開頭的 YAML frontmatter（`--- ... ---`）**，將標題字串傳給 `title` 參數、`content` 保留 Setext 標題（`Note: ...` + `===`）開頭並接續作者前言與 `[TOC]` 傳送，讓筆記正文前言前方能顯示大標題（本地 `.md` 檔案本身則保留 frontmatter 與 Setext 標題不動）。
   2. **圖片路徑提醒**：本地 `docs/images/*.png` 相對路徑在 repo 內預覽正常，但獨立發佈到 HackMD 網頁時讀不到本地檔；透過 MCP 發佈前，應提醒作者將 `## 畫面` 的圖片路徑替換為 GitHub raw 網址，或呼叫 `create-note-image-upload-url` 上傳至 HackMD 圖床（`_intro.txt` 內已使用 `https://hackmd.io/_uploads/...` 的圖片則無需更動）。
 
 ## 交付前檢查
 
 先執行 `bash <skill目錄>/scripts/lint.sh <article.md>` 確認 `PASSED`，再逐項核對：
 
-- [ ] 開頭具備 YAML frontmatter（`title: 'Note: ...'` 與 `disqus: hackmd`），緊接 Setext `Note: ...` + `===` 與 `[TOC]`
-- [ ] `[TOC]` 與第一個 `##` 之間為 `_intro.txt` 作者前言（已去除誤包的 `<!-- -->`、核對過專有名詞精確度，或已建立 `_intro.txt` 並留好佔位註解請作者填寫）
+- [ ] 開頭具備 YAML frontmatter（`title: 'Note: ...'` 與 `disqus: hackmd`），緊接 Setext `Note: ...` + `===`、作者前言區塊與 `[TOC]`
+- [ ] Setext 標題（`===`）與 `[TOC]` 之間為 `_intro.txt` 作者前言（已去除誤包的 `<!-- -->`、核對過專有名詞精確度，或已建立 `_intro.txt` 並留好佔位註解請作者填寫）
 - [ ] 第一個 `##` 為結論摘要（TL;DR），讀者不往下捲也能看到核心數字與 `==高亮==` 結論
 - [ ] `## Workflow` 只有 1 張濃縮版 `graph TD`（含 `subgraph`），引號成對、無 `end` 節點 ID，沒有把 playbook 的逐支腳本流程圖整批搬進來
 - [ ] `## 畫面`（若有）最多三張、皆有完整 alt 文字、第一段寫明「示意圖」與重產指令，本地圖檔位於 `docs/images/` 且小於 300 KB
